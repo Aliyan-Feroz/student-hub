@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#006a4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="University of Lahore W-26 Smart Student Hub — Timetable, GPA Calculator, Attendance Tracker & Free Room Finder.">
+<title>UOL Student Hub · W26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#006a4e;--green-l:#00875f;--green-d:#004d38;--green-xl:#00b47a;
+  --green-bg:rgba(0,106,78,.08);--green-glow:rgba(0,106,78,.28);
+  --white:#fff;--off:#f6f8f7;--surf:#eef2f0;--surf2:#e4ebe8;
+  --txt:#0c1e17;--txt2:#456056;--txt3:#8aa29a;
+  --bdr:rgba(0,106,78,.14);--bdr2:rgba(0,106,78,.28);
+  --sh1:0 1px 4px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 16px rgba(0,0,0,.09),0 2px 6px rgba(0,0,0,.05);
+  --sh3:0 10px 36px rgba(0,0,0,.11),0 4px 12px rgba(0,0,0,.06);
+  --r:16px;--rs:10px;--rxs:7px;
+  --nav:68px;--hdr:58px;
+  --ff:'Inter',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:var(--ff);background:#d8e8e2;color:var(--txt);display:flex;justify-content:center;min-height:100dvh;overflow-x:hidden}
+#app{width:100%;max-width:440px;min-height:100dvh;background:var(--off);display:flex;flex-direction:column;position:relative;box-shadow:0 0 80px rgba(0,0,0,.2)}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(150deg,#006a4e,#003d2a 65%,#001f15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s ease,transform .5s ease}
+#splash.out{opacity:0;pointer-events:none;transform:scale(1.05)}
+.s-logo{width:92px;height:92px;border-radius:30px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:44px;animation:s-pulse 1.8s ease-in-out infinite}
+@keyframes s-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.15)}50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.s-name{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.6px}
+.s-sub{font-size:13px;color:rgba(255,255,255,.6);font-weight:400}
+.s-bar{width:160px;height:4px;background:rgba(255,255,255,.13);border-radius:4px;overflow:hidden;margin-top:6px}
+.s-fill{height:100%;background:#fff;border-radius:4px;width:0;animation:s-load 1.5s ease forwards .3s}
+@keyframes s-load{to{width:100%}}
+
+/* HEADER */
+#hdr{position:sticky;top:0;z-index:100;background:var(--green);height:var(--hdr);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 2px 14px var(--green-glow)}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.hdr-ico{font-size:24px}
+.hdr-title{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1.2}
+.hdr-ctx{font-size:11px;color:rgba(255,255,255,.65);font-weight:400}
+.hdr-r{display:flex;gap:8px}
+.hdr-btn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.14);border:none;color:#fff;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.hdr-btn:active{transform:scale(.88);background:rgba(255,255,255,.26)}
+
+/* FILTER BAR */
+#fbar{background:var(--white);padding:13px 16px 11px;border-bottom:1px solid var(--bdr);position:sticky;top:var(--hdr);z-index:90;box-shadow:var(--sh1)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.fr:last-child{margin-bottom:0}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px}
+.fs{width:100%;padding:8px 11px;font-size:13px;font-weight:500;color:var(--txt);background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--rs);appearance:none;cursor:pointer;font-family:var(--ff);transition:border-color .18s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23006a4e' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+.fs:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+
+/* CONTENT */
+#pgc{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav) + 10px);-webkit-overflow-scrolling:touch}
+#pgc::-webkit-scrollbar{width:0}
+
+/* TAB VIEWS */
+.tv{display:none}.tv.on{display:block}
+
+/* DAY SWITCHER */
+#dsw{overflow-x:auto;white-space:nowrap;padding:13px 0 5px;scrollbar-width:none}
+#dsw::-webkit-scrollbar{display:none}
+#ds{display:inline-flex;gap:7px;padding:0 16px}
+.dc{padding:7px 17px;border-radius:50px;font-size:13px;font-weight:600;background:var(--surf2);color:var(--txt2);border:1.5px solid transparent;cursor:pointer;transition:all .2s ease;white-space:nowrap;font-family:var(--ff)}
+.dc.on{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 3px 12px var(--green-glow)}
+.dc:active{transform:scale(.91)}
+
+/* CLASS CARDS */
+#ttl{padding:8px 16px;display:flex;flex-direction:column;gap:11px}
+.tgh{display:flex;align-items:center;gap:8px;margin-top:6px;margin-bottom:0}
+.tgh-ln{flex:1;height:1px;background:var(--bdr)}
+.tgh-tx{font-size:10.5px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.9px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.cc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh1);border:1px solid var(--bdr);overflow:hidden;transition:box-shadow .2s,transform .18s;animation:cin .32s ease both}
+.cc:active{transform:scale(.975);box-shadow:var(--sh2)}
+@keyframes cin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.ca{height:4px}
+.cb{padding:13px 15px}
+.cs{font-size:14.5px;font-weight:700;color:var(--txt);line-height:1.35;margin-bottom:7px}
+.cm{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.mt{padding:3px 9px;border-radius:50px;font-size:11px;font-weight:600;background:var(--green-bg);color:var(--green-d)}
+.mt.rm{background:rgba(30,55,80,.07);color:#2a4560}
+.mt.ti{background:rgba(255,155,0,.1);color:#7a4e00}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct{font-size:12px;color:var(--txt2);font-weight:500;display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.ct::before{content:'👤';font-size:11px;flex-shrink:0}
+.ct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdb{font-size:10px;font-weight:700;text-align:right;flex-shrink:0;max-width:130px;line-height:1.3}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px;text-align:center}
+.empty-ico{font-size:50px;opacity:.35}
+.empty-tx{font-size:15px;font-weight:700;color:var(--txt2)}
+.empty-sx{font-size:13px;color:var(--txt3)}
+
+/* BOTTOM NAV */
+#bnav{position:sticky;bottom:0;z-index:100;background:var(--white);border-top:1px solid var(--bdr);display:flex;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 24px rgba(0,0,0,.07)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent;transition:all .2s;padding:8px 4px;position:relative;font-family:var(--ff)}
+.ni::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:3px;border-radius:0 0 4px 4px;background:var(--green);transition:width .25s ease}
+.ni.on::after{width:34px}
+.ni-ico{font-size:22px;transition:transform .2s}
+.ni-lb{font-size:9.5px;font-weight:700;color:var(--txt3);letter-spacing:.2px;transition:color .2s}
+.ni.on .ni-lb{color:var(--green)}
+.ni:active .ni-ico{transform:scale(.82)}
+
+/* SECTION CARD */
+.sc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh1);border:1px solid var(--bdr);overflow:hidden;animation:cin .35s ease both}
+.sch{padding:13px 16px;background:linear-gradient(95deg,var(--green-d),var(--green));display:flex;align-items:center;gap:10px}
+.sch h3{color:#fff;font-size:14px;font-weight:700}
+.sch .ico{font-size:20px}
+.scb{padding:15px 16px;display:flex;flex-direction:column;gap:13px}
+
+/* GRADE ENGINE */
+.gr{display:grid;grid-template-columns:1fr auto auto auto;gap:7px;align-items:center}
+.si{padding:9px 11px;font-size:13px;border:1.5px solid var(--bdr);border-radius:var(--rs);font-family:var(--ff);background:var(--surf);color:var(--txt);width:100%;transition:border-color .18s}
+.si:focus{outline:none;border-color:var(--green)}
+.gsel{padding:9px 7px;font-size:12px;font-weight:600;border:1.5px solid var(--bdr);border-radius:var(--rs);background:var(--surf);color:var(--txt);font-family:var(--ff);cursor:pointer}
+.ci{width:50px;padding:9px 5px;font-size:13px;text-align:center;border:1.5px solid var(--bdr);border-radius:var(--rs);background:var(--surf);color:var(--txt);font-family:var(--ff)}
+.db{width:31px;height:31px;border-radius:8px;background:#fff5f5;border:none;color:#c0392b;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0}
+.db:active{transform:scale(.82);background:#ffe8e8}
+.ab{width:100%;padding:10px;border-radius:var(--rs);border:1.5px dashed var(--bdr2);background:var(--surf);color:var(--green);font-weight:700;font-size:13px;cursor:pointer;font-family:var(--ff);transition:all .2s}
+.ab:active{background:var(--green-bg)}
+.rb{background:linear-gradient(120deg,var(--green-d) 0%,var(--green-l) 100%);border-radius:var(--rs);padding:15px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 18px var(--green-glow)}
+.rl{color:rgba(255,255,255,.75);font-size:11px;font-weight:500}
+.rv{color:#fff;font-size:30px;font-weight:900;letter-spacing:-1px}
+.rsx{color:rgba(255,255,255,.65);font-size:11px;margin-top:1px}
+
+/* CGPA */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cig{display:flex;flex-direction:column;gap:3px}
+.cl{font-size:10.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px}
+.cin{padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--bdr);border-radius:var(--rs);background:var(--surf);color:var(--txt);font-family:var(--ff);text-align:center;transition:border-color .18s;width:100%}
+.cin:focus{outline:none;border-color:var(--green)}
+
+/* ATTENDANCE */
+.acr{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--surf);border-radius:var(--rs);border:1px solid var(--bdr)}
+.ai{flex:1;min-width:0}
+.an{font-size:13px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as{font-size:11px;color:var(--txt3);margin-top:1px}
+.asts{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:50px;margin-top:4px;display:inline-block}
+.asts.sf{background:#e6f7f0;color:#1a7a4e}
+.asts.wn{background:#fff8e0;color:#8a6200}
+.asts.dg{background:#ffecea;color:#c0392b}
+.abr{display:flex;gap:5px}
+.abtn{width:33px;height:33px;border-radius:8px;border:none;font-size:17px;font-weight:800;cursor:pointer;font-family:var(--ff);display:flex;align-items:center;justify-content:center;transition:all .18s}
+.abtn.p{background:var(--green);color:#fff;box-shadow:0 2px 8px var(--green-glow)}
+.abtn.m{background:#fff0ee;color:#c0392b}
+.abtn.x{background:#f5f5f5;color:#999;font-size:14px}
+.abtn:active{transform:scale(.82)}
+.abar{width:100%;height:5px;background:var(--surf2);border-radius:5px;margin-top:6px;overflow:hidden}
+.abfill{height:100%;border-radius:5px;transition:width .4s ease}
+.acin{flex:1;padding:10px 12px;font-size:13px;border:1.5px solid var(--bdr);border-radius:var(--rs);background:var(--surf);font-family:var(--ff);color:var(--txt)}
+.acin:focus{outline:none;border-color:var(--green)}
+
+/* ROOM FINDER */
+.rfc{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fb{padding:11px 16px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-weight:700;font-size:13.5px;cursor:pointer;font-family:var(--ff);transition:all .2s;box-shadow:0 4px 14px var(--green-glow);width:100%}
+.fb:active{transform:scale(.96)}
+.rl2{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.rchip{padding:5px 13px;border-radius:50px;font-size:11.5px;font-weight:600;background:var(--surf);border:1.5px solid var(--bdr);color:var(--txt2);transition:all .18s}
+.rchip.fr2{background:#e8f7f0;border-color:#a0d9bc;color:#1a7a4e}
+.rchip.oc{background:#fff0ee;border-color:#f0c0bc;color:#c0392b}
+
+/* CONTACTS */
+.ccard{background:var(--white);border-radius:var(--r);border:1px solid var(--bdr);box-shadow:var(--sh1);overflow:hidden;transition:transform .18s,box-shadow .18s}
+.ccard:active{transform:scale(.978)}
+.cci{padding:15px 16px;display:flex;gap:13px;align-items:flex-start}
+.cico{width:48px;height:48px;border-radius:14px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ccnt{flex:1}
+.cnm{font-size:14.5px;font-weight:700;color:var(--txt);margin-bottom:3px}
+.cds{font-size:12px;color:var(--txt3);margin-bottom:10px;line-height:1.5}
+.cacts{display:flex;gap:7px;flex-wrap:wrap}
+.cab{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:700;transition:all .18s;font-family:var(--ff)}
+.cab.cl2{background:var(--green);color:#fff}
+.cab.em{background:var(--green-bg);color:var(--green-d);border:1.5px solid var(--bdr2)}
+.cab:active{transform:scale(.9)}
+.cdh{font-size:10.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;padding:2px 2px 7px}
+
+/* TOAST */
+#toast{position:fixed;bottom:calc(var(--nav) + 14px);left:50%;transform:translateX(-50%) translateY(16px);background:#0c1e17;color:#fff;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;z-index:9000;opacity:0;transition:all .3s ease;white-space:nowrap;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+#toast.sh{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* REF CARD */
+.ref-card{background:var(--green-bg);border:1px solid var(--bdr2);border-radius:var(--r);padding:14px 16px;font-size:12px;color:var(--txt2);line-height:1.75}
+
+@media(min-width:441px){
+  body{background:linear-gradient(140deg,#c8e0d6 0%,#b0d1c4 100%)}
+  #app{margin:0 auto}
+  #splash{max-width:440px;left:50%;transform:translateX(-50%)}
+  #splash.out{opacity:0;transform:translateX(-50%) scale(1.05)}
+  #pgc::-webkit-scrollbar{width:3px}
+  #pgc::-webkit-scrollbar-track{background:transparent}
+  #pgc::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="s-logo">🎓</div>
+  <div style="text-align:center">
+    <div class="s-name">UOL Student Hub</div>
+    <div class="s-sub">W-26 Campus Timetable System</div>
+  </div>
+  <div class="s-bar"><div class="s-fill"></div></div>
+</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="hdr">
+    <div class="hdr-l">
+      <span class="hdr-ico">🎓</span>
+      <div>
+        <div class="hdr-title">UOL Student Hub</div>
+        <div class="hdr-ctx" id="hctx">W-26 Timetable</div>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <button class="hdr-btn" onclick="shareApp()" title="Share" id="btn-share">⬆️</button>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div id="fbar">
+    <div class="fr">
+      <div class="fg"><label class="fl">Department</label>
+        <select class="fs" id="s-dept" onchange="onFC()"><option value="">All Departments</option></select></div>
+      <div class="fg"><label class="fl">Degree</label>
+        <select class="fs" id="s-deg" onchange="onFC()"><option value="">All Degrees</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Semester</label>
+        <select class="fs" id="s-sem" onchange="onFC()"><option value="">All Sems</option></select></div>
+      <div class="fg"><label class="fl">Section</label>
+        <select class="fs" id="s-sec" onchange="onFC()"><option value="">All Sections</option></select></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="pgc">
+
+    <!-- TIMETABLE TAB -->
+    <div id="tv-tt" class="tv on">
+      <div id="dsw"><div id="ds"></div></div>
+      <div id="ttl"></div>
+    </div>
+
+    <!-- GRADE ENGINE TAB -->
+    <div id="tv-gr" class="tv">
+      <div style="padding:15px;display:flex;flex-direction:column;gap:15px">
+
+        <div class="sc">
+          <div class="sch"><span class="ico">📊</span><h3>GPA Forecast Planner</h3></div>
+          <div class="scb">
+            <div id="gpa-rows"></div>
+            <button class="ab" onclick="addGR()">+ Add Subject</button>
+            <div class="rb">
+              <div>
+                <div class="rl">Forecasted Semester GPA</div>
+                <div class="rv" id="gpa-val">—</div>
+                <div class="rsx" id="gpa-sx">Add subjects above</div>
+              </div>
+              <div style="text-align:right">
+                <div class="rl">Total Credits</div>
+                <div class="rv" id="gpa-cr" style="font-size:22px;margin-top:4px">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc" style="animation-delay:.1s">
+          <div class="sch"><span class="ico">🎯</span><h3>CGPA Target Calculator</h3></div>
+          <div class="scb">
+            <div class="cg">
+              <div class="cig"><label class="cl">Current CGPA</label>
+                <input class="cin" type="number" id="cgpa-c" step=".01" min="0" max="4" placeholder="e.g. 2.80" oninput="calcCG()"></div>
+              <div class="cig"><label class="cl">Credits Earned</label>
+                <input class="cin" type="number" id="cgpa-e" min="0" placeholder="e.g. 60" oninput="calcCG()"></div>
+              <div class="cig"><label class="cl">Target CGPA</label>
+                <input class="cin" type="number" id="cgpa-t" step=".01" min="0" max="4" placeholder="e.g. 3.50" oninput="calcCG()"></div>
+              <div class="cig"><label class="cl">Remaining Credits</label>
+                <input class="cin" type="number" id="cgpa-r" min="0" placeholder="e.g. 70" oninput="calcCG()"></div>
+              <div id="cgpa-rb" style="display:none;grid-column:1/-1" class="rb">
+                <div>
+                  <div class="rl">Avg GPA Needed Per Remaining Credit</div>
+                  <div class="rv" id="cgpa-v">—</div>
+                  <div class="rsx" id="cgpa-sx"></div>
+                </div>
+                <span style="font-size:38px" id="cgpa-em">🎯</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <strong style="color:var(--green-d)">Grade Points (4.0 Scale):</strong><br>
+          A (90-100) = 4.0 &nbsp;|&nbsp; A- (85-89) = 3.7 &nbsp;|&nbsp; B+ (80-84) = 3.3<br>
+          B (75-79) = 3.0 &nbsp;|&nbsp; B- (70-74) = 2.7 &nbsp;|&nbsp; C+ (65-69) = 2.3<br>
+          C (60-64) = 2.0 &nbsp;|&nbsp; C- (55-59) = 1.7 &nbsp;|&nbsp; D (50-54) = 1.0 &nbsp;|&nbsp; F (&lt;50) = 0.0
+        </div>
+      </div>
+    </div>
+
+    <!-- UTILITIES TAB -->
+    <div id="tv-ut" class="tv">
+      <div style="padding:15px;display:flex;flex-direction:column;gap:15px">
+
+        <div class="sc">
+          <div class="sch"><span class="ico">✅</span><h3>Attendance Tracker</h3></div>
+          <div class="scb">
+            <div style="display:flex;gap:8px">
+              <input class="acin" type="text" id="nc-name" placeholder="Course name (e.g. Data Structures)" maxlength="45">
+              <button class="fb" onclick="addAC()" style="width:auto;padding:10px 16px;font-size:13px">Add</button>
+            </div>
+            <div id="att-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <div class="sc" style="animation-delay:.1s">
+          <div class="sch"><span class="ico">🏫</span><h3>Free Room Finder</h3></div>
+          <div class="scb">
+            <div class="rfc">
+              <div class="fg"><label class="fl">Day</label>
+                <select class="fs" id="rm-day">
+                  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                  <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                </select>
+              </div>
+              <div class="fg"><label class="fl">Time Slot</label>
+                <select class="fs" id="rm-time"></select></div>
+            </div>
+            <button class="fb" onclick="findRooms()">🔍 Find Free Rooms Now</button>
+            <div id="rm-res"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CONTACT TAB -->
+    <div id="tv-co" class="tv">
+      <div style="padding:15px;display:flex;flex-direction:column;gap:11px">
+        <p class="cdh">Administrative Offices</p>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">💰</div>
+            <div class="ccnt">
+              <div class="cnm">Accounts & Finance</div>
+              <div class="cds">Fee payment, clearance certificates, scholarship applications & financial aid</div>
+              <div class="cacts">
+                <a href="tel:+924235960914" class="cab cl2" id="b-c-acc">📞 Call</a>
+                <a href="mailto:accounts@uol.edu.pk" class="cab em" id="b-m-acc">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">📋</div>
+            <div class="ccnt">
+              <div class="cnm">Registrar's Office</div>
+              <div class="cds">Enrollment, transcripts, degree verification & official academic records</div>
+              <div class="cacts">
+                <a href="tel:+924235960915" class="cab cl2" id="b-c-reg">📞 Call</a>
+                <a href="mailto:registrar@uol.edu.pk" class="cab em" id="b-m-reg">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">📝</div>
+            <div class="ccnt">
+              <div class="cnm">Examinations Office</div>
+              <div class="cds">Date sheets, roll number slips, result inquiries & grade rechecking requests</div>
+              <div class="cacts">
+                <a href="tel:+924235960916" class="cab cl2" id="b-c-ex">📞 Call</a>
+                <a href="mailto:exams@uol.edu.pk" class="cab em" id="b-m-ex">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="cdh" style="margin-top:4px">Student Services</p>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">🎓</div>
+            <div class="ccnt">
+              <div class="cnm">Academic Affairs</div>
+              <div class="cds">Course add/drop, academic counseling, curriculum & degree planning</div>
+              <div class="cacts">
+                <a href="tel:+924235960917" class="cab cl2" id="b-c-ac">📞 Call</a>
+                <a href="mailto:academic@uol.edu.pk" class="cab em" id="b-m-ac">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">🏥</div>
+            <div class="ccnt">
+              <div class="cnm">Student Affairs & Welfare</div>
+              <div class="cds">Student societies, disciplinary matters, counseling & health services</div>
+              <div class="cacts">
+                <a href="tel:+924235960918" class="cab cl2" id="b-c-wf">📞 Call</a>
+                <a href="mailto:studentaffairs@uol.edu.pk" class="cab em" id="b-m-wf">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ccard">
+          <div class="cci">
+            <div class="cico">💻</div>
+            <div class="ccnt">
+              <div class="cnm">IT Help Desk</div>
+              <div class="cds">LMS access, email setup, campus network & software support</div>
+              <div class="cacts">
+                <a href="tel:+924235960919" class="cab cl2" id="b-c-it">📞 Call</a>
+                <a href="mailto:helpdesk@uol.edu.pk" class="cab em" id="b-m-it">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--green-bg);border:1px solid var(--bdr2);border-radius:var(--r);padding:13px 15px;text-align:center">
+          <p style="font-size:11.5px;color:var(--txt2);line-height:1.7">
+            🕐 <strong>Office Hours:</strong> Mon–Fri, 9:00 AM – 5:00 PM<br>
+            📍 University of Lahore, Defence Road Campus, Lahore
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bnav">
+    <button class="ni on" id="n-tt" onclick="switchTab('tt')"><span class="ni-ico">🗓️</span><span class="ni-lb">Timetable</span></button>
+    <button class="ni" id="n-gr" onclick="switchTab('gr')"><span class="ni-ico">🧮</span><span class="ni-lb">Grades</span></button>
+    <button class="ni" id="n-ut" onclick="switchTab('ut')"><span class="ni-ico">⚡</span><span class="ni-lb">Utilities</span></button>
+    <button class="ni" id="n-co" onclick="switchTab('co')"><span class="ni-ico">📞</span><span class="ni-lb">Contacts</span></button>
+  </nav>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================================================
+// GLOBAL DATABASE — W26 Campus Timetable
+// ===================================================
+window.globalTimetableDb = [];
+
+// ===================================================
+// LOAD TIMETABLE FROM API
+// (replaces the old hardcoded array - now fetched from
+// the backend, which resolves the active spreadsheet)
+// ===================================================
+
+// Splits a section token like "BSCS-2A" or "PharmD-IV-B" into
+// {degree, semester, section}. Best-effort - the source data isn't
+// perfectly consistent, so this errs toward leaving fields blank
+// rather than guessing wrong.
+const ROMAN_MAP = {I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+function splitSectionToken(tok){
+  if(!tok) return {degree:'',semester:'',section:''};
+  const m = tok.match(/^([A-Za-z.]+)-?(\d+|[IVX]+)?([A-Za-z])?$/);
+  if(!m) return {degree:tok,semester:'',section:''};
+  let [, degree, num, sec] = m;
+  let semester = '';
+  if(num){
+    semester = /^\d+$/.test(num) ? num : String(ROMAN_MAP[num.toUpperCase()] || '');
+  }
+  return {degree:(degree||'').toUpperCase(), semester, section:(sec||'').toUpperCase()};
+}
+
+// Maps one record from /api/timetable's shape
+// ({department, day, room, start, end, course, code, sections, teacher, raw})
+// to the shape this UI already expects
+// ({department, day, time, room, subject, teacher, degree, semester, section}).
+function mapApiRecordToRow(rec){
+  const first = splitSectionToken((rec.sections && rec.sections[0]) || '');
+  return {
+    department: rec.department || '',
+    day: rec.day || '',
+    time: (rec.start && rec.end) ? `${rec.start}-${rec.end}` : '',
+    room: rec.room || '',
+    subject: rec.course || rec.raw || '',
+    teacher: rec.teacher || '',
+    degree: first.degree,
+    semester: first.semester,
+    section: first.section
+  };
+}
+
+async function loadTimetable(){
+  try{
+    const res = await fetch('/api/timetable');
+    if(!res.ok) throw new Error('Bad response: ' + res.status);
+    const data = await res.json();
+    window.globalTimetableDb = (data.classes || []).map(mapApiRecordToRow);
+  }catch(err){
+    console.error('Failed to load timetable:', err);
+    window.globalTimetableDb = [];
+    toast('⚠️ Could not load timetable — check your connection');
+  }
+}
+
+// ===================================================
+// STATE
+// ===================================================
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const GP = {'A':4.0,'A-':3.7,'B+':3.3,'B':3.0,'B-':2.7,'C+':2.3,'C':2.0,'C-':1.7,'D':1.0,'F':0.0};
+const DEPT_COLORS = {
+  'CS & IT':'#1565C0','Chemistry':'#6A1B9A','Education':'#E65100',
+  'English':'#00695C','Human Nutrition & Dietetics':'#2E7D32',
+  'Islamic Studies':'#4E342E','Management Sciences':'#283593',
+  'Mathematics':'#B71C1C','Pharmacy (Pharm-D)':'#006064',
+  'Physics':'#BF360C','Psychology':'#880E4F',
+  'Radiology & Imaging Technology':'#37474F',
+  'School of Nursing':'#558B2F','Urdu':'#E65100','Zoology':'#33691E'
+};
+
+let AT = 'tt', AD = '';
+let gRC = 0;
+
+function deptColor(d){ return DEPT_COLORS[d] || '#006a4e'; }
+
+// ===================================================
+// BOOT
+// ===================================================
+document.addEventListener('DOMContentLoaded', async () => {
+  const dayJs = new Date().getDay(); // 0=Sun
+  const dayMap = [6,0,1,2,3,4,5];
+  AD = DAYS[dayMap[dayJs]] || 'Monday';
+
+  const sp = new URLSearchParams(location.search);
+  if(sp.get('tab')) AT = sp.get('tab');
+  if(sp.get('day')) AD = sp.get('day');
+
+  // Fetch the live timetable before rendering anything that depends
+  // on it (filters, day switcher options, the timetable itself).
+  await loadTimetable();
+
+  buildDS();
+  buildFilters();
+  loadSavedFilters();
+  renderTT();
+  renderAtt();
+  buildRoomTimes();
+  switchTab(AT, true);
+
+  addGR('Calculus','A',3);
+  addGR('Programming Fundamentals','B+',3);
+
+  setTimeout(()=>{ document.getElementById('splash').classList.add('out'); }, 1800);
+});
+
+// ===================================================
+// FILTERS
+// ===================================================
+function uniq(field, arr){
+  let out = [...new Set((arr||window.globalTimetableDb).map(r=>r[field]).filter(v=>v&&v.trim()))];
+  if (out.every(x => /^\d+$/.test(x))) {
+    out.sort((a,b) => parseInt(a) - parseInt(b));
+  } else {
+    out.sort();
+  }
+  return out;
+}
+function popSel(id, vals, all){
+  const el=document.getElementById(id), cur=el.value;
+  el.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option value="${eh(v)}"${v===cur?' selected':''}>${eh(v)}</option>`).join('');
+}
+function buildFilters(){
+  popSel('s-dept', uniq('department'), 'All Departments');
+}
+function onFC(){
+  const dept=v('s-dept'), deg=v('s-deg'), sem=v('s-sem');
+  let pool = window.globalTimetableDb;
+  if(dept) pool=pool.filter(r=>r.department===dept);
+  popSel('s-deg', uniq('degree', pool), 'All Degrees');
+  if(deg && uniq('degree',pool).includes(deg)) document.getElementById('s-deg').value=deg;
+  if(v('s-deg')) pool=pool.filter(r=>r.degree===v('s-deg'));
+  popSel('s-sem', uniq('semester', pool), 'All Sems');
+  if(sem && uniq('semester',pool).includes(sem)) document.getElementById('s-sem').value=sem;
+  if(v('s-sem')) pool=pool.filter(r=>r.semester===v('s-sem'));
+  popSel('s-sec', uniq('section', pool), 'All Sections');
+  saveF(); updURL(); renderTT();
+}
+function saveF(){ ['s-dept','s-deg','s-sem','s-sec'].forEach(id=>localStorage.setItem(id,v(id))); }
+function loadSavedFilters(){
+  const sp=new URLSearchParams(location.search);
+  const get=id=>sp.get(id)||localStorage.getItem(id)||'';
+  const dept=get('s-dept'),deg=get('s-deg'),sem=get('s-sem'),sec=get('s-sec');
+  if(dept){document.getElementById('s-dept').value=dept;}
+  onFC();
+  setTimeout(()=>{
+    if(deg){document.getElementById('s-deg').value=deg;onFC();}
+    setTimeout(()=>{
+      if(sem){document.getElementById('s-sem').value=sem;onFC();}
+      setTimeout(()=>{ if(sec) document.getElementById('s-sec').value=sec; renderTT(); },40);
+    },40);
+  },40);
+}
+function v(id){ return document.getElementById(id)?.value||''; }
+
+// ===================================================
+// DAY SWITCHER
+// ===================================================
+function buildDS(){
+  document.getElementById('ds').innerHTML = DAYS.map(d=>
+    `<button class="dc${d===AD?' on':''}" onclick="setDay('${d}')" id="dc-${d}">${d.slice(0,3)}</button>`
+  ).join('');
+}
+function setDay(d){
+  AD=d;
+  document.querySelectorAll('.dc').forEach(c=>c.classList.remove('on'));
+  const chip=document.getElementById('dc-'+d);
+  if(chip){chip.classList.add('on');chip.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+  updURL(); renderTT();
+}
+
+// ===================================================
+// TIMETABLE RENDER
+// ===================================================
+function filtered(){
+  const dept=v('s-dept'),deg=v('s-deg'),sem=v('s-sem'),sec=v('s-sec');
+  return window.globalTimetableDb.filter(r=>{
+    if(r.day!==AD) return false;
+    if(dept && r.department!==dept) return false;
+    if(deg && r.degree!==deg) return false;
+    if(sem && r.semester!==sem) return false;
+    if(sec && r.section!==sec) return false;
+    return true;
+  });
+}
+
+function tMin(t){ const m=t.match(/(\d{1,2}):(\d{2})/); return m?+m[1]*60+ +m[2]:0; }
+
+function renderTT(){
+  const recs=filtered(), ct=document.getElementById('ttl');
+  if(!recs.length){
+    ct.innerHTML=`<div class="empty"><div class="empty-ico">📭</div><div class="empty-tx">No classes found</div><div class="empty-sx">Adjust filters or pick a different day</div></div>`;
+    return;
+  }
+  const byTime={};
+  recs.forEach(r=>{ (byTime[r.time]||(byTime[r.time]=[])).push(r); });
+  const times=Object.keys(byTime).sort((a,b)=>tMin(a)-tMin(b));
+  let html='';
+  times.forEach((t,ti)=>{
+    html+=`<div class="tgh"><div class="tgh-ln"></div><div class="tgh-tx">⏰ ${eh(t)}</div><div class="tgh-ln"></div></div>`;
+    byTime[t].forEach((r,ri)=>{
+      const col=deptColor(r.department);
+      const tags=[
+        r.degree?`<span class="mt">${eh(r.degree)}</span>`:'',
+        r.semester?`<span class="mt">Sem ${eh(r.semester)}</span>`:'',
+        r.section?`<span class="mt">§ ${eh(r.section)}</span>`:'',
+        r.room?`<span class="mt rm">🏫 ${eh(r.room)}</span>`:'',
+      ].filter(Boolean).join('');
+      html+=`<div class="cc" style="animation-delay:${(ti*.04+ri*.025).toFixed(2)}s">
+        <div class="ca" style="background:linear-gradient(90deg,${col}cc,${col}66)"></div>
+        <div class="cb">
+          <div class="cs">${eh(r.subject)}</div>
+          <div class="cm">${tags}</div>
+          <div class="cf">
+            <div class="ct"><span>${eh(r.teacher||'Faculty Member')}</span></div>
+            <div class="cdb" style="color:${col}">${eh(r.department)}</div>
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  ct.innerHTML=html;
+}
+
+// ===================================================
+// TAB SWITCHING
+// ===================================================
+function switchTab(t, skip){
+  AT=t;
+  document.querySelectorAll('.tv').forEach(el=>el.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(el=>el.classList.remove('on'));
+  document.getElementById('tv-'+t).classList.add('on');
+  document.getElementById('n-'+t).classList.add('on');
+  document.getElementById('fbar').style.display=t==='tt'?'':'none';
+  const ctx={tt:'W-26 Timetable',gr:'Grade Engine',ut:'Utilities',co:'Contact Center'};
+  document.getElementById('hctx').textContent=ctx[t]||'';
+  if(!skip){updURL(); document.getElementById('pgc').scrollTo({top:0,behavior:'smooth'});}
+}
+
+// ===================================================
+// URL
+// ===================================================
+function updURL(){
+  const p=new URLSearchParams();
+  if(AT!=='tt') p.set('tab',AT);
+  if(AD) p.set('day',AD);
+  ['s-dept','s-deg','s-sem','s-sec'].forEach(id=>{ if(v(id)) p.set(id,v(id)); });
+  history.replaceState(null,'',p.toString()?'?'+p:location.pathname);
+}
+
+// ===================================================
+// GPA PLANNER
+// ===================================================
+function addGR(subj='',grade='A',cred=3){
+  gRC++;
+  const id=gRC;
+  const div=document.createElement('div');
+  div.className='gr';div.id='gr-'+id;div.style.marginBottom='7px';
+  div.innerHTML=`
+    <input class="si" type="text" placeholder="Subject name" value="${eh(subj)}" oninput="calcGPA()">
+    <select class="gsel" onchange="calcGPA()">
+      ${Object.keys(GP).map(g=>`<option value="${g}"${g===grade?' selected':''}>${g}</option>`).join('')}
+    </select>
+    <input class="ci" type="number" value="${cred}" min="1" max="6" oninput="calcGPA()">
+    <button class="db" onclick="rmGR(${id})">✕</button>`;
+  document.getElementById('gpa-rows').appendChild(div);
+  calcGPA();
+}
+function rmGR(id){
+  const el=document.getElementById('gr-'+id);
+  if(el){el.style.opacity='0';el.style.transform='scale(.9)';el.style.transition='all .2s';setTimeout(()=>{el.remove();calcGPA();},200);}
+}
+function calcGPA(){
+  let pts=0,crs=0;
+  document.querySelectorAll('#gpa-rows .gr').forEach(r=>{
+    const g=r.querySelector('.gsel')?.value, c=parseFloat(r.querySelector('.ci')?.value||0);
+    if(g && c>0){pts+=(GP[g]||0)*c;crs+=c;}
+  });
+  const gpa=crs>0?(pts/crs):0;
+  document.getElementById('gpa-val').textContent=crs>0?gpa.toFixed(2):'—';
+  document.getElementById('gpa-cr').textContent=crs;
+  document.getElementById('gpa-sx').textContent=crs>0?(
+    gpa>=3.5?"🏆 Dean's List Territory!":gpa>=3.0?'✅ Strong Performance':gpa>=2.5?'📈 Keep Pushing':'⚠️ Needs Improvement'
+  ):'Add subjects above';
+}
+
+// ===================================================
+// CGPA CALCULATOR
+// ===================================================
+function calcCG(){
+  const c=parseFloat(document.getElementById('cgpa-c').value);
+  const e=parseFloat(document.getElementById('cgpa-e').value);
+  const t=parseFloat(document.getElementById('cgpa-t').value);
+  const r=parseFloat(document.getElementById('cgpa-r').value);
+  if([c,e,t,r].some(isNaN)) return;
+  const rb=document.getElementById('cgpa-rb');
+  rb.style.display='flex'; rb.style.gridColumn='1/-1';
+  const needed=(t*(e+r)-c*e)/r;
+  const vEl=document.getElementById('cgpa-v'), sEl=document.getElementById('cgpa-sx'), emEl=document.getElementById('cgpa-em');
+  if(needed<=0){vEl.textContent='✓ Done';sEl.textContent='CGPA target already achieved!';emEl.textContent='🎉';}
+  else if(needed>4.0){vEl.textContent='>4.0';sEl.textContent='Target may not be achievable';emEl.textContent='😔';}
+  else{
+    vEl.textContent=needed.toFixed(2)+'/4.0';
+    const lb=needed>=3.7?'Mostly A grades needed':needed>=3.3?'A/B+ mix required':needed>=3.0?'Consistent B grades':'B–/C+ range sufficient';
+    sEl.textContent=lb;
+    emEl.textContent=needed<=2.8?'💪':needed<=3.3?'🎯':'🔥';
+  }
+}
+
+// ===================================================
+// ATTENDANCE
+// ===================================================
+let attData=[];
+function loadAtt(){try{attData=JSON.parse(localStorage.getItem('att_d')||'[]');}catch{attData=[];}}
+function saveAtt(){localStorage.setItem('att_d',JSON.stringify(attData));}
+
+function renderAtt(){
+  loadAtt();
+  const ct=document.getElementById('att-list');
+  if(!attData.length){
+    ct.innerHTML='<div style="text-align:center;color:var(--txt3);font-size:13px;padding:10px 0">Add a course above to start tracking attendance</div>';
+    return;
+  }
+  ct.innerHTML=attData.map((c,i)=>{
+    const pct=c.total>0?Math.round(c.attended/c.total*100):0;
+    const TH=75;
+    let stCls='',stTx='',adv='';
+    if(c.total===0){stTx='No classes yet';}
+    else if(pct>=TH){
+      stCls='sf';
+      const canSkip=Math.floor(c.attended/TH*100)-c.total;
+      stTx=`Safe · ${pct}%`;
+      adv=canSkip>0?`Can skip ${canSkip} more`:'At threshold — attend next class!';
+    } else {
+      const need=Math.ceil((TH*c.total/100-c.attended)/(1-TH/100));
+      stCls=pct<60?'dg':'wn';
+      stTx=`Low · ${pct}%`;
+      adv=`Attend ${need} consecutive to recover`;
+    }
+    const bc=stCls==='sf'?'#1a7a4e':stCls==='wn'?'#e0a000':'#c0392b';
+    return `<div class="acr" id="ar-${i}">
+      <div class="ai">
+        <div class="an">${eh(c.name)}</div>
+        <div class="as">${c.attended} attended / ${c.total} total${adv?' · '+adv:''}</div>
+        ${stTx?`<span class="asts ${stCls}">${stTx}</span>`:''}
+        <div class="abar"><div class="abfill" style="width:${Math.min(pct,100)}%;background:${bc}"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+        <div class="abr">
+          <button class="abtn p" onclick="markA(${i},1)" title="Attended">+</button>
+          <button class="abtn m" onclick="markA(${i},0)" title="Absent">−</button>
+          <button class="abtn x" onclick="rmAC(${i})" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addAC(){
+  const inp=document.getElementById('nc-name'), nm=inp.value.trim();
+  if(!nm){toast('Enter a course name');return;}
+  attData.push({name:nm,attended:0,total:0});
+  saveAtt(); inp.value=''; renderAtt(); toast('✅ '+nm+' added');
+}
+function markA(i,attended){
+  if(!attData[i]) return;
+  attData[i].total++;
+  if(attended) attData[i].attended++;
+  saveAtt(); renderAtt();
+}
+function rmAC(i){ attData.splice(i,1); saveAtt(); renderAtt(); }
+
+// ===================================================
+// FREE ROOM FINDER
+// ===================================================
+function buildRoomTimes(){
+  const times=[...new Set(window.globalTimetableDb.map(r=>r.time).filter(Boolean))].sort((a,b)=>tMin(a)-tMin(b));
+  document.getElementById('rm-time').innerHTML=times.map(t=>`<option value="${t}">${t}</option>`).join('');
+  const todayMap=[6,0,1,2,3,4,5], td=DAYS[todayMap[new Date().getDay()]]||'Monday';
+  document.getElementById('rm-day').value=td;
+}
+function findRooms(){
+  const day=document.getElementById('rm-day').value, time=document.getElementById('rm-time').value;
+  const occ=new Set(window.globalTimetableDb.filter(r=>r.day===day&&r.time===time&&r.room).map(r=>r.room.trim()));
+  const allR=[...new Set(window.globalTimetableDb.map(r=>r.room).filter(Boolean))].sort();
+  const free=allR.filter(r=>!occ.has(r.trim()));
+  const ct=document.getElementById('rm-res');
+  if(!free.length){ct.innerHTML='<div style="color:var(--txt3);font-size:13px;padding:8px 0">All tracked rooms are occupied at this time.</div>';return;}
+  ct.innerHTML=`<div style="font-size:12px;color:var(--txt2);margin-bottom:8px"><strong style="color:var(--green)">${free.length} rooms free</strong> of ${allR.length} on ${day} at ${time}</div>
+    <div class="rl2">${free.map(r=>`<span class="rchip fr2">✅ ${eh(r)}</span>`).join('')}</div>
+    <div style="font-size:11.5px;color:var(--txt3);margin-top:10px;margin-bottom:5px">Occupied (${occ.size}):</div>
+    <div class="rl2">${[...occ].sort().map(r=>`<span class="rchip oc">🚫 ${eh(r)}</span>`).join('')}</div>`;
+}
+
+// ===================================================
+// UTILS
+// ===================================================
+function shareApp(){
+  if(navigator.share) navigator.share({title:'UOL Student Hub',text:'W-26 Campus Timetable',url:location.href});
+  else{ navigator.clipboard?.writeText(location.href); toast('🔗 Bookmark link copied!'); }
+}
+let toTmr;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('sh');
+  clearTimeout(toTmr); toTmr=setTimeout(()=>el.classList.remove('sh'),2800);
+}
+function eh(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 {
+  "name": "student-hub-timetable-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vercel serverless API that converts the Student Hub Google Sheet timetable into JSON",
+  "main": "api/timetable.js",
   "dependencies": {
-    "googleapis": "^174.0.1"
+    "googleapis": "^140.0.0"
   }
 }
